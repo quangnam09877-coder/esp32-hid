@@ -3,8 +3,8 @@
 #include "USB.h"
 #include "USBHIDMouse.h"
 
-const char* ssid = "Do Anh Bat Duoc Em";
-const char* password = "huong_1996";
+const char* ssid = "Do Anh Bat Duoc E";
+const char* password = "huong_1969";
 const unsigned int localPort = 8888;
 
 WiFiUDP udp;
