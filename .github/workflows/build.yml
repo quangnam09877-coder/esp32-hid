@@ -13,7 +13,7 @@ jobs:
           cp esp32_hid.ino esp32_hid/
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default --export-binaries esp32_hid
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default,FlashMode=dio --export-binaries esp32_hid
       - name: Upload Binary
         uses: actions/upload-artifact@v4
         with:
