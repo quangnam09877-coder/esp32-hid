@@ -1,5 +1,6 @@
 #include <WiFi.h>
 #include <WebServer.h>
+#include <ESPmDNS.h>
 #include "USB.h"
 #include "USBHIDKeyboard.h"
 
@@ -46,6 +47,8 @@ void setup() {
   Keyboard.begin();
   WiFi.begin(ssid, password);
   while (WiFi.status() != WL_CONNECTED) delay(300);
+
+  MDNS.begin("banphim");
 
   server.on("/", []() { server.send_P(200, "text/html", index_html); });
   server.on("/k", []() {
