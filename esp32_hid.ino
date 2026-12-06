@@ -57,7 +57,7 @@ const char index_html[] PROGMEM = R"rawliteral(
 
 void openAssistant() {
   Keyboard.press(KEY_LEFT_GUI);
-  Keyboard.press('a');
+  Keyboard.press('s');
   delay(80);
   Keyboard.releaseAll();
 }
