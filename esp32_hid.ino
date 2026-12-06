@@ -13,13 +13,16 @@ WebServer server(80);
 const char index_html[] PROGMEM = R"rawliteral(
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-  body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:15px}
-  button{width:30%;height:58px;margin:4px;font-size:16px;border-radius:8px;border:none;background:#2b2b2b;color:#fff}
+  body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:12px}
+  button{width:30%;height:54px;margin:4px;font-size:15px;border-radius:8px;border:none;background:#2b2b2b;color:#fff}
   button:active{background:#0a84ff}
-  input{width:68%;padding:12px;font-size:16px;border-radius:8px;border:none;margin-top:12px}
-  .send{width:24%;background:#0a84ff;height:44px}
+  .voice{width:94%;height:56px;background:#d93025;font-size:17px;font-weight:bold;margin-bottom:10px}
+  input{width:66%;padding:12px;font-size:15px;border-radius:8px;border:none;margin-top:10px}
+  .send{width:26%;background:#0a84ff;height:44px}
+  .assist{background:#34a853}
 </style></head><body>
-  <h3>ESP32-S3 Keyboard</h3>
+  <h3>ESP32-S3 Keyboard & Voice</h3>
+  <button class="voice" onclick="k('voice')">🎤 Gọi Voice / Assistant</button>
   <div>
     <button onclick="k('esc')">Back / ESC</button>
     <button onclick="k('up')">▲ Lên</button>
@@ -31,16 +34,33 @@ const char index_html[] PROGMEM = R"rawliteral(
     <button onclick="k('down')">▼ Xuống</button>
     <button onclick="k('space')">Space</button>
   </div>
-  <form onsubmit="t();return false;">
-    <input id="txt" placeholder="Nhập chữ hoặc mật khẩu..." autocomplete="off">
+  <form onsubmit="t('/t');return false;">
+    <input id="txt" placeholder="Gõ chữ bình thường..." autocomplete="off">
     <button class="send" type="submit">Gửi</button>
+  </form>
+  <form onsubmit="t('/a');return false;">
+    <input id="cmd" placeholder="Lệnh Assistant (vd: bat wifi)..." autocomplete="off">
+    <button class="send assist" type="submit">Ra lệnh</button>
   </form>
   <script>
     function k(c){fetch('/k?c='+c);}
-    function t(){let i=document.getElementById('txt');fetch('/t?s='+encodeURIComponent(i.value));i.value='';}
+    function t(p){
+      let id = (p=='/t') ? 'txt' : 'cmd';
+      let i = document.getElementById(id);
+      if(!i.value) return;
+      fetch(p+'?s='+encodeURIComponent(i.value));
+      i.value='';
+    }
   </script>
 </body></html>
 )rawliteral";
+
+void openAssistant() {
+  Keyboard.press(KEY_LEFT_GUI);
+  Keyboard.press('a');
+  delay(80);
+  Keyboard.releaseAll();
+}
 
 void setup() {
   USB.begin();
@@ -61,11 +81,25 @@ void setup() {
     else if (c == "esc") Keyboard.write(KEY_ESC);
     else if (c == "tab") Keyboard.write(KEY_TAB);
     else if (c == "space") Keyboard.write(' ');
-    else if (c == "home") { Keyboard.press(KEY_LEFT_GUI); Keyboard.press(KEY_RETURN); delay(50); Keyboard.releaseAll(); }
+    else if (c == "voice") openAssistant();
+    else if (c == "home") {
+      Keyboard.press(KEY_LEFT_GUI);
+      Keyboard.press(KEY_RETURN);
+      delay(50);
+      Keyboard.releaseAll();
+    }
     server.send(200, "text/plain", "OK");
   });
   server.on("/t", []() {
     Keyboard.print(server.arg("s"));
+    server.send(200, "text/plain", "OK");
+  });
+  server.on("/a", []() {
+    openAssistant();
+    delay(1200);
+    Keyboard.print(server.arg("s"));
+    delay(150);
+    Keyboard.write(KEY_RETURN);
     server.send(200, "text/plain", "OK");
   });
   server.begin();
